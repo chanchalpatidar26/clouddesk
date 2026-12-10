@@ -1,0 +1,50 @@
+{% extends 'home.html' %}
+
+{% block title %}New Ticket{% endblock %}
+{% block page_title %}New Ticket{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Create a ticket</h2>
+    <p class="text-muted">Describe the problem and the IT team will pick it up.</p>
+  </div>
+</div>
+
+<div class="card form-card">
+  <form class="card-body" method="post">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label" for="{{ form.title.id_for_label }}">Title</label>
+      {{ form.title }}
+      {% for error in form.title.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+      {{ form.description }}
+      {% for error in form.description.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+        {% for error in form.category.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.priority.id_for_label }}">Priority</label>
+        {{ form.priority }}
+        {% for error in form.priority.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{% url 'tickets:list' %}">Cancel</a>
+      <button class="btn btn-primary" type="submit">Submit Ticket</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

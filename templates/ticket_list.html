@@ -1,0 +1,96 @@
+{% extends 'home.html' %}
+
+{% block title %}Tickets{% endblock %}
+{% block page_title %}Tickets{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">{% if assigned %}Assigned to Me{% elif user.role == 'employee' %}My Tickets{% else %}All Tickets{% endif %}</h2>
+    <p class="text-muted">{{ page_obj.paginator.count }} ticket{{ page_obj.paginator.count|pluralize }} found</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'tickets:create' %}">New Ticket</a>
+</div>
+
+<div class="card">
+
+  <!-- Search and filters -->
+  <form class="filter-bar" method="get">
+    {% if assigned %}<input type="hidden" name="assigned" value="{{ assigned }}">{% endif %}
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search title or description" aria-label="Search tickets">
+
+    <select class="form-control" name="status" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <select class="form-control" name="priority" aria-label="Filter by priority">
+      <option value="">All priorities</option>
+      {% for value, label in priority_choices %}
+      <option value="{{ value }}" {% if value == priority %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn btn-secondary" href="{% url 'tickets:list' %}{% if assigned %}?assigned=me{% endif %}">Reset</a>
+  </form>
+
+  <!-- Tickets table (becomes cards on mobile) -->
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Subject</th>
+          <th>Requester</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Assignee</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in page_obj %}
+        <tr>
+          <td data-label="ID" class="mono">{{ ticket.ticket_number }}</td>
+          <td data-label="Subject" class="cell-title"><a href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a></td>
+          <td data-label="Requester">{{ ticket.requester.get_full_name|default:ticket.requester.username }}</td>
+          <td data-label="Category">{{ ticket.get_category_display }}</td>
+          <td data-label="Priority"><span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+          <td data-label="Status"><span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+          <td data-label="Assignee">
+            {% if ticket.assigned_to %}
+              {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+            {% else %}
+              <span class="text-muted">Unassigned</span>
+            {% endif %}
+          </td>
+          <td data-label="Updated">{{ ticket.updated_at|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td class="table-empty" colspan="8">No tickets found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination (only when there is more than one page) -->
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pagination">
+    <span class="text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div>
+      {% if page_obj.has_previous %}
+      <a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a class="btn btn-secondary btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

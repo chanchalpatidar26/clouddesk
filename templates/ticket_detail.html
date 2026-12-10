@@ -1,0 +1,142 @@
+{% extends 'home.html' %}
+
+{% block title %}{{ ticket.ticket_number }}{% endblock %}
+{% block page_title %}Ticket Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="mono text-muted">{{ ticket.ticket_number }}</p>
+    <h2 class="page-title">{{ ticket.title }}</h2>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'tickets:list' %}">Back to tickets</a>
+</div>
+
+<div class="detail-grid">
+
+  <!-- Left column: description and comments -->
+  <div class="detail-main">
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Description</h3>
+      </div>
+      <div class="card-body">
+        <p>{{ ticket.description|linebreaksbr }}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Comments ({{ comments|length }})</h3>
+      </div>
+      <div class="card-body">
+
+        {% for comment in comments %}
+        <div class="comment">
+          <span class="avatar">{{ comment.author.username|slice:":2"|upper }}</span>
+          <div class="comment-body">
+            <p class="comment-meta">
+              <strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong>
+              <span class="text-muted">{{ comment.author.role|title }} &middot; {{ comment.created_at|date:"d M Y, H:i" }}</span>
+            </p>
+            <p>{{ comment.body|linebreaksbr }}</p>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No comments yet.</p>
+        {% endfor %}
+
+        <form class="comment-form" method="post">
+          {% csrf_token %}
+          {{ comment_form.body }}
+          {% for error in comment_form.body.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+          <button class="btn btn-primary" type="submit" name="add_comment" value="1">Add comment</button>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right column: details and manage form -->
+  <div class="detail-side">
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Details</h3>
+      </div>
+      <div class="card-body">
+        <dl class="detail-list">
+          <div>
+            <dt>Status</dt>
+            <dd><span class="badge badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></dd>
+          </div>
+          <div>
+            <dt>Priority</dt>
+            <dd><span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd>{{ ticket.get_category_display }}</dd>
+          </div>
+          <div>
+            <dt>Requester</dt>
+            <dd>{{ ticket.requester.get_full_name|default:ticket.requester.username }}</dd>
+          </div>
+          <div>
+            <dt>Assignee</dt>
+            <dd>
+              {% if ticket.assigned_to %}
+                {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+              {% else %}
+                <span class="text-muted">Unassigned</span>
+              {% endif %}
+            </dd>
+          </div>
+          <div>
+            <dt>Created</dt>
+            <dd>{{ ticket.created_at|date:"d M Y, H:i" }}</dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd>{{ ticket.updated_at|date:"d M Y, H:i" }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    {% if can_manage %}
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Manage ticket</h3>
+      </div>
+      <form class="card-body" method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.status.id_for_label }}">Status</label>
+          {{ form.status }}
+          {% for error in form.status.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.priority.id_for_label }}">Priority</label>
+          {{ form.priority }}
+          {% for error in form.priority.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.assigned_to.id_for_label }}">Assign to</label>
+          {{ form.assigned_to }}
+          {% for error in form.assigned_to.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">Save changes</button>
+      </form>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

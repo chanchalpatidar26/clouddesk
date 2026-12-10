@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | CloudDesk</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+
+<body>
+  <div class="login-layout">
+
+    <!-- Left panel (hidden on mobile) -->
+    <aside class="login-aside">
+      <div class="login-brand">
+        <span class="brand-mark">CD</span>
+        <span class="login-brand-name">CloudDesk</span>
+      </div>
+      <div>
+        <h2>IT support, organised.</h2>
+        <p>Raise, track and resolve IT tickets in one secure place.</p>
+      </div>
+    </aside>
+
+    <!-- Right panel: sign-in form -->
+    <main class="login-main">
+      <div class="login-card card">
+        <div class="login-brand">
+          <span class="brand-mark">CD</span>
+          <span class="login-brand-name">CloudDesk</span>
+        </div>
+
+        <h1 class="login-title">Sign in</h1>
+        <p class="text-muted">Use your work account to continue.</p>
+
+        <form class="login-form" method="post">
+          {% csrf_token %}
+
+          {% if form.errors %}
+          <div class="alert alert-error" role="alert">Invalid username or password.</div>
+          {% endif %}
+
+          <div class="form-group">
+            <label class="form-label" for="id_username">Username</label>
+            <input class="form-control" type="text" name="username" id="id_username"
+                   value="{{ form.username.value|default:'' }}" autocomplete="username" autofocus required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="id_password">Password</label>
+            <input class="form-control" type="password" name="password" id="id_password"
+                   autocomplete="current-password" required>
+          </div>
+
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+          <p class="login-switch text-muted">New employee? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+        </form>
+      
+      </div>
+    </main>
+
+  </div>
+</body>
+</html>

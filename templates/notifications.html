@@ -1,0 +1,44 @@
+{% extends 'home.html' %}
+
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Notifications</h2>
+    <p class="text-muted">{{ unread_count }} unread</p>
+  </div>
+  {% if unread_count %}
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn-secondary" type="submit">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  {% for n in page_obj %}
+  <a class="notification {% if not n.is_read %}unread{% endif %}" href="{% url 'tickets:notification_open' n.pk %}">
+    <span>{{ n.message }}</span>
+    <span class="notification-time">{{ n.created_at|date:"d M Y, H:i" }}</span>
+  </a>
+  {% empty %}
+  <p class="table-empty">No notifications yet.</p>
+  {% endfor %}
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pagination">
+    <span class="text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div>
+      {% if page_obj.has_previous %}
+      <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a class="btn btn-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

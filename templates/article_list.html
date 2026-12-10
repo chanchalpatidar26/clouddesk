@@ -1,0 +1,52 @@
+{% extends 'home.html' %}
+
+{% block title %}Knowledge Base{% endblock %}
+{% block page_title %}Knowledge Base{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Knowledge Base</h2>
+    <p class="text-muted">Step-by-step guides for common IT problems.</p>
+  </div>
+  {% if can_write %}
+  <a class="btn btn-primary" href="{% url 'support:create' %}">New Article</a>
+  {% endif %}
+</div>
+
+<div class="card">
+
+  <form class="filter-bar" method="get">
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search articles" aria-label="Search articles">
+
+    <select class="form-control" name="category" aria-label="Filter by category">
+      <option value="">All categories</option>
+      {% for value, label in category_choices %}
+      <option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn btn-secondary" href="{% url 'support:list' %}">Reset</a>
+  </form>
+
+  {% for article in articles %}
+  <details class="article">
+    <summary>
+      <span>{{ article.title }}</span>
+      <span class="badge badge-pending">{{ article.get_category_display }}</span>
+    </summary>
+    <div class="article-body">
+      <p>{{ article.content|linebreaksbr }}</p>
+      <p class="article-meta">
+        By {{ article.author.get_full_name|default:article.author.username|default:"Unknown" }}
+        &middot; {{ article.updated_at|date:"d M Y" }}
+      </p>
+    </div>
+  </details>
+  {% empty %}
+  <p class="table-empty">No articles found.</p>
+  {% endfor %}
+
+</div>
+{% endblock %}
